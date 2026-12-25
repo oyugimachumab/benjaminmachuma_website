@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benjamin Machuma | Computer Science &amp; Business</title>
+  <meta name="description" content="Benjamin Machuma studies Computer Science and Business Administration at Northeastern University, Class of 2030. From Lancaster, Pennsylvania." />
+  <!-- Public Sans, self-hosted (SIL Open Font License, see assets/fonts/OFL.txt) -->
+  <link rel="stylesheet" href="assets/fonts/public-sans.css" />
+  <link rel="stylesheet" href="assets/button.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <a href="./" class="brand" data-scene="0" rel="home">Benjamin Machuma</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span class="menu-word">Menu</span>
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <!-- ============ MENU (skip the walk) ============ -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <div class="menu-inner">
+      <nav class="menu-links" aria-label="Rooms">
+        <a href="#entrance" data-scene="0">Entrance</a>
+        <a href="#about" data-scene="1">About</a>
+        <a href="#focus" data-scene="2">Focus</a>
+        <a href="#contact" data-scene="3">Contact</a>
+      </nav>
+      <aside class="menu-info">
+        <p>Computer Science &amp; Business Administration<br />Northeastern University, Class of 2030<br />From Lancaster, Pennsylvania</p>
+        <p class="menu-contact">
+          <a href="mailto:oyugimachumab@gmail.com">oyugimachumab@gmail.com</a><br />
+          <a href="tel:+17174496438">(717) 449-6438</a><br />
+          <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener">LinkedIn</a>
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ GALLERY ============ -->
+  <main>
+    <section class="gallery" id="gallery" aria-label="Gallery">
+      <div class="snaps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <div class="stage" id="stage">
+        <div class="camera" id="camera">
+          <div class="world" id="world">
+
+            <div class="wall">
+
+              <!-- ===== Entrance ===== -->
+              <article class="scene scene-entrance" data-name="Entrance" id="entrance">
+                <div class="lamp lamp-left" aria-hidden="true"></div>
+                <div class="entrance">
+                  <figure class="medallion">
+                    <div class="coin">
+                      <div class="coin-face">
+                        <img src="assets/benjamin-coin.png" alt="Benjamin Machuma" draggable="false" />
+                      </div>
+                      <div class="coin-face coin-back" aria-hidden="true">
+                        <img src="assets/benjamin-coin.png" alt="" draggable="false" />
+                      </div>
+                    </div>
+                  </figure>
+
+                  <h1 class="title">Benjamin<br />Machuma</h1>
+                  <p class="context">I study computer science and business administration at Northeastern University. Class of 2030, from Lancaster, Pennsylvania.</p>
+                  <div class="action">
+                    <a href="#contact" class="ts-button" data-scene="3"><span>Get in touch</span></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- ===== About ===== -->
+              <article class="scene scene-about" data-name="About" id="about">
+                <div class="lamp" aria-hidden="true"></div>
+                <div class="about-wrap">
+                  <figure class="gframe gframe-portrait" id="portraitFrame">
+                    <div class="frame-mat">
+                      <img src="assets/benjamin-full.png" alt="Benjamin Machuma in a tan suit" draggable="false" />
+                    </div>
+                  </figure>
+
+                  <div class="about-text">
+                    <h2 class="about-title">Hi, I'm Ben.</h2>
+                    <p class="about-lede">I'm interested in how software gets built and how it turns into a business, so I'm studying both.</p>
+                    <dl class="facts">
+                      <div><dt>From</dt><dd>Lancaster, Pennsylvania</dd></div>
+                      <div><dt>Studying</dt><dd>Computer Science &amp; Business Administration</dd></div>
+                      <div><dt>School</dt><dd>Northeastern University, Class of 2030</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </article>
+
+              <!-- ===== Focus ===== -->
+              <article class="scene scene-focus" data-name="Focus" id="focus">
+                <div class="lamp lamp-wide" aria-hidden="true"></div>
+                <div class="focus-wrap">
+                  <h2 class="room-title">What I'm working toward</h2>
+                  <div class="salon">
+                    <figure class="work">
+                      <div class="gframe g-portrait">
+                        <div class="painting">
+                          <img src="assets/art/hamilton.jpg" alt="Margaret Hamilton standing beside a stack of printed Apollo guidance code as tall as she is, 1969" draggable="false" />
+                        </div>
+                      </div>
+                      <figcaption>
+                        <span class="plaque">Software Engineering</span>
+                        <span class="caption">Margaret Hamilton, who coined the term, with her Apollo code, 1969</span>
+                      </figcaption>
+                    </figure>
+
+                    <figure class="work">
+                      <div class="gframe g-wide">
+                        <div class="painting">
+                          <img src="assets/art/nyse.jpg" alt="The trading floor of the New York Stock Exchange, with traders at their booths" draggable="false" />
+                        </div>
+                      </div>
+                      <figcaption>
+                        <span class="plaque">Business Strategy</span>
+                        <span class="caption">The trading floor of the New York Stock Exchange</span>
+                      </figcaption>
+                    </figure>
+
+                    <figure class="work">
+                      <div class="gframe g-square">
+                        <div class="painting painting-paper">
+                          <img src="assets/art/flying-machine.jpg" alt="Leonardo da Vinci's ink sketch of a flying machine with a wing frame and mechanism" draggable="false" />
+                        </div>
+                      </div>
+                      <figcaption>
+                        <span class="plaque">Product Thinking</span>
+                        <span class="caption">Leonardo da Vinci's design for a flying machine, about 1488</span>
+                      </figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </article>
+
+              <!-- ===== Contact ===== -->
+              <article class="scene scene-contact" data-name="Contact" id="contact">
+                <div class="lamp lamp-left" aria-hidden="true"></div>
+                <div class="contact">
+                  <h2 class="contact-title">Let's talk.</h2>
+                  <p class="contact-sub">I'm open to internships, projects and conversations about building things.</p>
+                  <div class="contact-actions">
+                    <a href="mailto:oyugimachumab@gmail.com" class="ts-button"><span>Email me</span></a>
+                    <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener" class="text-link">LinkedIn</a>
+                    <a href="tel:+17174496438" class="text-link">(717) 449-6438</a>
+                  </div>
+                </div>
+                <p class="fine">
+                  © <span id="year"></span> Benjamin Machuma.
+                  Images: Margaret Hamilton (NASA), New York Stock Exchange (Ryan Lawler) and Leonardo da Vinci, public domain, via Wikimedia Commons.
+                </p>
+              </article>
+            </div>
+
+            <div class="floor" aria-hidden="true"></div>
+            <div class="pillar" style="--i:1" aria-hidden="true"></div>
+            <div class="pillar" style="--i:2" aria-hidden="true"></div>
+            <div class="pillar" style="--i:3" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="hud">
+          <p class="hud-name" id="hudName">Entrance</p>
+          <div class="hud-bar"><i id="hudBar"></i></div>
+          <p class="hud-hint" id="hudHint">Scroll or drag to walk through</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
