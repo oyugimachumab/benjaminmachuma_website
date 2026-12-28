@@ -91,6 +91,25 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { e.preventDefault(); goTo(aimed() - 1); }
 });
 
+// ===== Keyboard focus: walk to the room that holds the focused link =====
+// Without this, Tab makes the browser scroll the clipped stage sideways on its
+// own, leaving the view stuck between rooms with the link half hidden.
+function walkToFocus(el) {
+  const scene = el && el.closest && el.closest(".scene");
+  if (!scene) return;
+  const i = scenes.indexOf(scene);
+  if (i !== aimed()) goTo(i);
+}
+stage.addEventListener("scroll", () => {
+  stage.scrollLeft = 0;
+  stage.scrollTop = 0;
+  walkToFocus(document.activeElement);
+});
+stage.addEventListener("focusin", (e) => {
+  stage.scrollLeft = 0;
+  walkToFocus(e.target);
+});
+
 // ===== Hold and drag sideways =====
 let drag = null;
 
