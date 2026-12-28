@@ -39,6 +39,7 @@
     "telephone": "+1-717-449-6438",
     "jobTitle": "Student",
     "affiliation": { "@type": "CollegeOrUniversity", "name": "Northeastern University", "url": "https://www.northeastern.edu/" },
+    "birthPlace": { "@type": "Place", "name": "Kenya" },
     "homeLocation": { "@type": "Place", "name": "Lancaster, Pennsylvania" },
     "knowsAbout": ["Computer Science", "Business Administration", "Software Engineering", "Business Strategy", "Product Thinking"],
     "sameAs": ["https://www.linkedin.com/in/benjamin-machuma-b7b751383"]
@@ -93,30 +94,22 @@
 
             <div class="wall">
 
-              <!-- ===== Entrance ===== -->
+              <!-- ===== Entrance (the Exhibition opening) ===== -->
               <article class="scene scene-entrance" data-name="Entrance" id="entrance">
-                <div class="lamp lamp-left" aria-hidden="true"></div>
+                <div class="lamp" aria-hidden="true"></div>
                 <div class="entrance">
-                  <figure class="medallion">
-                    <div class="coin">
-                      <div class="coin-face">
-                        <img src="assets/benjamin-coin.webp" width="600" height="600" alt="Benjamin Machuma" fetchpriority="high" draggable="false" />
-                      </div>
-                      <div class="coin-face coin-back" aria-hidden="true">
-                        <img src="assets/benjamin-coin.webp" width="600" height="600" alt="" draggable="false" />
-                      </div>
-                    </div>
-                  </figure>
-
-                  <h1 class="title">Benjamin<br />Machuma</h1>
-                  <p class="context">I study computer science and business administration at Northeastern University. Class of 2030, from Lancaster, Pennsylvania.</p>
-                  <div class="action">
+                  <h1 class="title">
+                    <span class="line1">Benjamin<span class="medallion" aria-hidden="true"><span class="coin"><span class="coin-face"><img src="assets/benjamin-coin.webp" width="600" height="600" alt="" fetchpriority="high" draggable="false" /></span><span class="coin-face coin-back"><img src="assets/benjamin-coin.webp" width="600" height="600" alt="" draggable="false" /></span></span></span></span>
+                    <span>Machuma</span>
+                  </h1>
+                  <div class="entrance-row">
+                    <p class="context">I study computer science and business administration at Northeastern University. Class of 2030, from Lancaster, Pennsylvania.</p>
                     <a href="#contact" class="ts-button" data-scene="3"><span>Get in touch</span></a>
                   </div>
                 </div>
               </article>
 
-              <!-- ===== About ===== -->
+              <!-- ===== About (a catalogue page hung beside the portrait) ===== -->
               <article class="scene scene-about" data-name="About" id="about">
                 <div class="lamp" aria-hidden="true"></div>
                 <div class="about-wrap">
@@ -126,13 +119,26 @@
                     </div>
                   </figure>
 
-                  <div class="about-text">
-                    <h2 class="about-title">Hi, I'm Ben.</h2>
-                    <p class="about-lede">I'm interested in how software gets built and how it turns into a business, so I'm studying both.</p>
-                    <dl class="facts">
-                      <div><dt>From</dt><dd>Lancaster, Pennsylvania</dd></div>
-                      <div><dt>Studying</dt><dd>Computer Science &amp; Business Administration</dd></div>
-                      <div><dt>School</dt><dd>Northeastern University, Class of 2030</dd></div>
+                  <div class="sheet">
+                    <div class="sheet-main">
+                      <!-- small phones only: the portrait floats inside the page so the text wraps beside it -->
+                      <img class="sheet-portrait" src="assets/benjamin-full.webp" width="417" height="1023" alt="" draggable="false" />
+                      <h2 class="about-title">Hi, I'm Ben.</h2>
+                      <p class="standfirst">I'm a Computer Science and Business Administration student at Northeastern University, Class of 2030.</p>
+                      <div class="sheet-body">
+                        <p class="drop">Born in Kenya and raised in Lancaster, Pennsylvania, I'm now pursuing my education in Boston.</p>
+                        <p>I'm interested in both the technical and business sides of technology, from building software and exploring new ideas to understanding how those ideas can become real businesses.</p>
+                        <p>Outside of academics, I enjoy playing soccer, working on personal projects, and exploring new interests.</p>
+                        <p>I'm always open to new opportunities, collaborations, and connecting with people who share similar interests.</p>
+                      </div>
+                    </div>
+                    <dl class="notes">
+                      <div><dt>Born</dt><dd>Kenya</dd></div>
+                      <div><dt>Raised</dt><dd>Lancaster, Pennsylvania</dd></div>
+                      <div><dt>Now</dt><dd>Boston</dd></div>
+                      <div class="wide-only"><dt>School</dt><dd>Northeastern University, Class of 2030</dd></div>
+                      <div class="wide-only"><dt>Studying</dt><dd>Computer Science &amp; Business Administration</dd></div>
+                      <div><dt>Outside class</dt><dd>Soccer and personal projects</dd></div>
                     </dl>
                   </div>
                 </div>
@@ -145,38 +151,54 @@
                   <h2 class="room-title">What I'm working toward</h2>
                   <div class="salon">
                     <figure class="work">
-                      <div class="gframe g-portrait">
+                      <div class="gframe g-land">
                         <div class="painting">
-                          <img src="assets/art/hamilton.webp" width="900" height="1119" decoding="async" alt="Margaret Hamilton standing beside a stack of printed Apollo guidance code as tall as she is, 1969" draggable="false" />
+                          <img src="assets/art/software.webp" width="960" height="641" alt="Two developers looking at code on a laptop together" decoding="async" draggable="false" />
                         </div>
                       </div>
                       <figcaption>
                         <span class="plaque">Software Engineering</span>
-                        <span class="caption">Margaret Hamilton, who coined the term, with her Apollo code, 1969</span>
+                        <span class="caption">Designing, building and testing software that works reliably and solves a real problem.</span>
                       </figcaption>
                     </figure>
 
                     <figure class="work">
                       <div class="gframe g-wide">
                         <div class="painting">
-                          <img src="assets/art/nyse.webp" width="1400" height="1050" decoding="async" alt="The trading floor of the New York Stock Exchange, with traders at their booths" draggable="false" />
+                          <img src="assets/art/business.webp" width="960" height="641" alt="A team in a meeting around a conference table with laptops" decoding="async" draggable="false" />
                         </div>
                       </div>
                       <figcaption>
                         <span class="plaque">Business Strategy</span>
-                        <span class="caption">The trading floor of the New York Stock Exchange</span>
+                        <span class="caption">Understanding customers, markets and competition, and deciding where a business should focus to grow.</span>
                       </figcaption>
                     </figure>
 
                     <figure class="work">
                       <div class="gframe g-square">
-                        <div class="painting painting-paper">
-                          <img src="assets/art/flying-machine.webp" width="508" height="443" decoding="async" alt="Leonardo da Vinci's ink sketch of a flying machine with a wing frame and mechanism" draggable="false" />
+                        <div class="painting painting-diagram">
+                          <svg class="dt" viewBox="0 0 600 526" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Design thinking cycle: empathize, define, ideate, prototype, test, and back to empathize">
+                          <defs><marker id="dt-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f3dff"/></marker></defs>
+                          <rect width="600" height="526" fill="#fbfaf7"/>
+                          <circle cx="300" cy="268" r="178" fill="none" stroke="#e3dfd7" stroke-width="14"/>
+                          <path d="M384.2 111.2 A178 178 0 0 1 423.1 139.4" fill="none" stroke="#1f3dff" stroke-width="4" stroke-linecap="round" marker-end="url(#dt-arrow)"/>
+                          <path d="M475.2 299.7 A178 178 0 0 1 460.3 345.3" fill="none" stroke="#1f3dff" stroke-width="4" stroke-linecap="round" marker-end="url(#dt-arrow)"/>
+                          <path d="M324.0 444.4 A178 178 0 0 1 276.0 444.4" fill="none" stroke="#1f3dff" stroke-width="4" stroke-linecap="round" marker-end="url(#dt-arrow)"/>
+                          <path d="M139.7 345.3 A178 178 0 0 1 124.8 299.7" fill="none" stroke="#1f3dff" stroke-width="4" stroke-linecap="round" marker-end="url(#dt-arrow)"/>
+                          <path d="M176.9 139.4 A178 178 0 0 1 215.8 111.2" fill="none" stroke="#1f3dff" stroke-width="4" stroke-linecap="round" marker-end="url(#dt-arrow)"/>
+                          <text x="300" y="262" text-anchor="middle" class="dt-title">Design</text>
+                          <text x="300" y="298" text-anchor="middle" class="dt-title">thinking</text>
+                          <g transform="translate(300.0 90.0)"><circle r="66" fill="#fff" stroke="#111" stroke-width="3"/><g transform="translate(0 -16) scale(1.05)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 9 C-14 -1 -13 -12 -6 -13 C-2 -13 0 -10 0 -8 C0 -10 2 -13 6 -13 C13 -12 14 -1 0 9 Z"/></g><text y="34" text-anchor="middle" class="dt-label">Empathize</text></g>
+                          <g transform="translate(469.3 213.0)"><circle r="66" fill="#fff" stroke="#111" stroke-width="3"/><g transform="translate(0 -16) scale(1.05)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle r="12"/><circle r="6"/><path d="M0 -18 V-12 M0 12 V18 M-18 0 H-12 M12 0 H18"/></g><text y="34" text-anchor="middle" class="dt-label">Define</text></g>
+                          <g transform="translate(404.6 412.0)"><circle r="66" fill="#fff" stroke="#111" stroke-width="3"/><g transform="translate(0 -16) scale(1.05)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 6 C-15 0 -13 -14 0 -14 C13 -14 15 0 8 6 V10 H-8 Z"/><path d="M-5 15 H5"/></g><text y="34" text-anchor="middle" class="dt-label">Ideate</text></g>
+                          <g transform="translate(195.4 412.0)"><circle r="66" fill="#fff" stroke="#111" stroke-width="3"/><g transform="translate(0 -16) scale(1.05)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-12" width="18" height="18" rx="2"/><path d="M14 -14 L2 8 L-1 13 L4 10 L16 -12 Z"/></g><text y="34" text-anchor="middle" class="dt-label">Prototype</text></g>
+                          <g transform="translate(130.7 213.0)"><circle r="66" fill="#fff" stroke="#111" stroke-width="3"/><g transform="translate(0 -16) scale(1.05)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-12 1 L-4 9 L13 -10"/></g><text y="34" text-anchor="middle" class="dt-label">Test</text></g>
+                          </svg>
                         </div>
                       </div>
                       <figcaption>
                         <span class="plaque">Product Thinking</span>
-                        <span class="caption">Leonardo da Vinci's design for a flying machine, about 1488</span>
+                        <span class="caption">Starting with the people who'll use something: understand them, define the problem, try ideas, then prototype and test.</span>
                       </figcaption>
                     </figure>
                   </div>
@@ -197,7 +219,7 @@
                 </div>
                 <p class="fine">
                   © <span id="year"></span> Benjamin Machuma.
-                  Images: Margaret Hamilton (NASA), New York Stock Exchange (Ryan Lawler) and Leonardo da Vinci, public domain, via Wikimedia Commons.
+                  Photos: Christina Morillo, CC0, via StockSnap.
                 </p>
               </article>
             </div>

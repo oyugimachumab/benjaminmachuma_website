@@ -278,29 +278,23 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 1px 0 #000, 0 30px 50px rgba(0, 0, 0, 0.18), 0 6px 12px rgba(0, 0, 0, 0.12);
 }
 
-/* ===== Entrance (horizon: name low right) ===== */
+/* ===== Entrance: the Exhibition opening =====
+   The name fills the wall edge to edge; the spinning portrait hangs
+   behind it, top right; intro and button sit along the bottom. */
 .entrance {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  grid-template-rows: 1fr auto auto auto;
-  grid-template-areas:
-    "medal ."
-    "medal title"
-    "medal context"
-    "medal action";
-  column-gap: 4vw;
-  row-gap: clamp(14px, 1.8vw, 26px);
-  padding: 100px 7vw 9vh;
+  align-content: end;
+  padding: 100px 5vw 7vh;
 }
+/* the spinning portrait sits on the name's first line, sized in em so it scales with it */
 .medallion {
-  grid-area: medal;
-  align-self: center;
-  justify-self: center;
-  width: min(30vw, 50vh, 430px);
-  aspect-ratio: 1;
-  padding: 8px;
+  display: block;
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  padding: 0.03em;
   border-radius: 50%;
   perspective: 1100px;
   background: var(--ink);
@@ -331,25 +325,31 @@ a { color: inherit; text-decoration: none; }
 .coin-back { transform: rotateY(180deg); }
 
 .title {
-  grid-area: title;
-  justify-self: end;
-  text-align: end;
   font-weight: 900;
   letter-spacing: var(--gap);
-  font-size: clamp(3rem, 9.4vw, 11.5rem);
-  line-height: 0.86;
+  font-size: min(17.2vw, 26vh);   /* height cap keeps it clear of the top bar */
+  line-height: 0.8;
+  margin-left: -0.04em;
+  white-space: nowrap;
+}
+.title > span { display: block; }
+.title > span:last-child { text-align: right; }
+.title .line1 { display: flex; align-items: center; gap: 0.12em; }
+.medallion .coin, .medallion .coin-face { display: block; }
+.entrance-row {
+  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
 }
 .context {
-  grid-area: context;
-  justify-self: end;
-  text-align: end;
   max-width: 36ch;
   font-size: clamp(1.05rem, 1.4vw, 1.4rem);
   line-height: 1.4;
   color: var(--ink-soft);
   text-wrap: pretty;
 }
-.action { grid-area: action; justify-self: end; }
 
 /* ===== About ===== */
 .scene-about::before {
@@ -365,27 +365,67 @@ a { color: inherit; text-decoration: none; }
   inset: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: auto minmax(0, 520px);
+  grid-template-columns: auto minmax(0, 760px);
   justify-content: center;
   align-items: center;
-  gap: 6vw;
-  padding: 70px 6vw 4vh;
+  gap: 5vw;
+  padding: 80px 5vw 4vh;
   perspective: 1200px;
 }
 .gframe-portrait { transition: transform 0.4s var(--ease); will-change: transform; }
-.gframe-portrait .frame-mat { background: var(--paper); padding: 3.4vh; }
+.gframe-portrait .frame-mat { background: var(--paper); padding: 3vh; }
 .gframe-portrait img {
-  height: min(52vh, 580px);
+  height: min(50vh, 560px);
   width: auto;
-  padding: 3vh 5vh 0;
+  padding: 3vh 4.5vh 0;
   box-sizing: content-box;
   background: linear-gradient(180deg, #e9e6df, #d7d2c7);
 }
-.about-title { font-weight: 900; letter-spacing: var(--gap); font-size: clamp(3rem, 6vw, 6.5rem); line-height: 0.92; }
-.about-lede { margin-top: 24px; font-size: clamp(1.1rem, 1.35vw, 1.35rem); color: var(--ink-soft); max-width: 34ch; text-wrap: pretty; }
-.facts { margin-top: 40px; display: grid; gap: 18px; }
-.facts dt { font-size: 15px; color: var(--ink-soft); }
-.facts dd { font-size: clamp(1.1rem, 1.4vw, 1.4rem); font-weight: 600; line-height: 1.25; }
+
+/* a catalogue page pinned to the wall: text on the left, margin notes on the right */
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
+  gap: 32px;
+  padding: clamp(24px, 3.2vw, 44px);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 30px 60px rgba(0, 0, 0, 0.1);
+  border-top: 6px solid var(--ink);
+}
+.about-title { font-weight: 900; letter-spacing: var(--gap); font-size: clamp(2.6rem, 4.6vw, 5rem); line-height: 0.92; }
+.standfirst {
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.sheet-body {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  columns: 2;
+  column-gap: 26px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2a2824;
+}
+.sheet-body p { break-inside: avoid; }
+.sheet-body p + p { margin-top: 0.8em; }
+.sheet-body .drop::first-letter { float: left; font-size: 3.3em; line-height: 0.85; font-weight: 900; margin: 0.04em 0.08em 0 0; color: var(--ink); }
+.sheet-portrait { display: none; }
+.notes {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+}
+.notes dt { color: var(--ink-soft); font-size: 13px; }
+.notes dd { font-weight: 600; line-height: 1.3; }
 
 /* ===== Focus: three pictures =====
    Heading and pictures share one column, so they never overlap;
@@ -415,11 +455,14 @@ a { color: inherit; text-decoration: none; }
 }
 .work { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .g-wide { width: calc(var(--u) * 56); height: calc(var(--u) * 42); }
-.g-portrait { width: calc(var(--u) * 30); height: calc(var(--u) * 37.5); }
-.g-square { width: calc(var(--u) * 33); height: calc(var(--u) * 29); }
+.g-land { width: calc(var(--u) * 36); height: calc(var(--u) * 27); }
+.g-square { width: calc(var(--u) * 39); height: calc(var(--u) * 34.2); }
 .painting { position: relative; width: 100%; height: 100%; overflow: hidden; background: #ddd; }
 .painting img { width: 100%; height: 100%; object-fit: cover; }
-.g-portrait .painting img { object-position: 50% 30%; }
+.painting-diagram { background: #fbfaf7; }
+.dt { display: block; width: 100%; height: 100%; }
+.dt-title { font: 900 48px var(--font); letter-spacing: -0.04em; fill: var(--ink); }
+.dt-label { font: 700 19px var(--font); letter-spacing: -0.02em; fill: var(--ink); }
 .painting::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); pointer-events: none; }
 
 .work figcaption {
@@ -475,48 +518,71 @@ a { color: inherit; text-decoration: none; }
 .hud-hint.hidden { opacity: 0; }
 
 /* ---------- Responsive ---------- */
+/* tablets: one text column on the About sheet, a smaller portrait */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .sheet { grid-template-columns: minmax(0, 1fr) 170px; gap: 24px; }
+  .sheet { padding: 22px 26px 24px; }
+  .standfirst { font-size: 1.05rem; margin-top: 12px; }
+  .sheet-body { columns: 1; margin-top: 14px; padding-top: 14px; font-size: 14.5px; line-height: 1.5; }
+  .about-title { font-size: clamp(2.4rem, 4.4vw, 3.4rem); }
+  .gframe-portrait img { height: min(42vh, 460px); }
+}
+/* narrow tablets: portrait left, text right; the notes repeat the text, so they go */
+@media (min-width: 701px) and (max-width: 900px) {
+  .about-wrap { gap: 4vw; }
+  .gframe-portrait img { height: min(44vh, 420px); padding: 2.4vh 3.4vh 0; }
+  .sheet { grid-template-columns: 1fr; }
+  .notes { display: none; }
+}
+
 @media (max-width: 900px) {
   .menu-inner { grid-template-columns: 1fr; align-content: end; }
 }
 
 @media (max-width: 700px) {
-  :root { --wall-h: 80vh; --seg: 100vh; }
+  /* phones: no floor and no bottom bar; the wall fills the whole screen */
+  :root { --wall-h: 100vh; --seg: 100vh; }
+  .floor, .hud, .wall::before { display: none; }
   body { font-size: 16px; }
 
-  .entrance {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas: "medal" "title" "context" "action";
-    align-content: center;
-    row-gap: 12px;
-    padding: 84px 7vw 4vh;
-  }
-  .medallion { width: min(58vw, 29vh); margin-bottom: 2vh; padding: 6px; }
-  .title { font-size: min(16vw, 8.5vh); }
+  .entrance { padding: 84px 6vw 7vh; }
+  .title { font-size: 16.2vw; }
+  /* phones: the portrait gets its own line above the name, larger, on the right */
+  .title .line1 { flex-wrap: wrap; row-gap: 0.18em; }
+  .medallion { order: -1; width: 2.3em; height: 2.3em; margin-left: auto; padding: 0.05em; }
+  .entrance-row { flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 22px; }
   .context { font-size: 15px; }
 
+  /* about: the picture sits inside the text, top left, and the words wrap around it */
   .about-wrap {
     grid-template-columns: 1fr;
-    justify-items: center;
     align-content: start;
-    gap: 18px;
-    padding: 88px 7vw 10px;
+    align-content: safe center;   /* centred, but never pushed up under the top bar */
+    padding: 84px 4vw 24px;
   }
-  .gframe-portrait { --fw: 6px; }
-  .gframe-portrait .frame-mat { padding: 1.8vh; }
-  .gframe-portrait img { height: 31vh; padding: 1.6vh 3.2vh 0; }
-  .about-text { justify-self: stretch; }
-  .about-title { font-size: 11vw; }
-  .about-lede { display: none; }
-  .facts { margin-top: 12px; gap: 8px; }
-  .facts div { display: flex; gap: 10px; align-items: baseline; }
-  .facts dt { font-size: 13px; min-width: 64px; }
-  .facts dd { font-size: 15px; }
+  .gframe-portrait { display: none; }
+  .sheet-portrait {
+    display: block;
+    float: left;
+    width: 32%;
+    height: auto;
+    margin: 4px 14px 8px 0;
+    padding: 6px 6px 0;
+    background: linear-gradient(180deg, #e9e6df, #d7d2c7);
+    border: 4px solid var(--ink);
+    outline: 4px solid var(--paper);
+    outline-offset: -8px;
+  }
+  .sheet { grid-template-columns: 1fr; padding: 16px 16px 18px; border-top-width: 5px; }
+  .about-title { font-size: min(9.4vw, 44px); }
+  .standfirst { margin-top: 8px; font-size: 15px; }
+  .sheet-body { columns: auto; margin-top: 10px; font-size: 15px; line-height: 1.5; border-top: 0; padding-top: 0; }   /* plain flow, so it wraps under the picture */
+  .sheet-body p + p { margin-top: 0.6em; }
+  .notes { display: none; }   /* every note is already in the text on a phone */
 
-  .contact { left: 7vw; right: 7vw; bottom: 14vh; }
+  .contact { left: 7vw; right: 7vw; bottom: 16vh; }
   .contact-title { font-size: 20vw; }
-  .fine { font-size: 12px; bottom: 3vh; }
-  .hud-hint { display: none; }
+  .fine { font-size: 12px; bottom: 4vh; }
 }
 
 /* narrow or portrait screens: big picture on top, two below */
@@ -533,12 +599,20 @@ a { color: inherit; text-decoration: none; }
   .work:nth-child(2) { grid-column: 1 / -1; order: -1; }
   .gframe { --fw: 6px; }
   .g-wide { width: min(84vw, 30vh); height: min(63vw, 22.5vh); }
-  .g-portrait { width: min(36vw, 13.6vh); height: min(45vw, 17vh); }
+  .g-land { width: min(42vw, 21vh); height: min(31.5vw, 15.75vh); }
   .g-square { width: min(40vw, 19.4vh); height: min(35vw, 17vh); }
   .work figcaption { contain: none; width: 42vw; gap: 6px; }
   .work:nth-child(2) figcaption { width: 84vw; }
   .plaque { font-size: 11px; padding: 4px 8px; letter-spacing: 0.02em; }
   .caption { font-size: 12px; max-width: none; }
+}
+
+/* very small, short phones: slightly tighter type */
+@media (max-width: 480px) and (max-height: 700px) {
+  .about-wrap { padding-top: 72px; }
+  .sheet { padding: 12px 12px 14px; }
+  .about-title { font-size: 34px; }
+  .standfirst, .sheet-body { font-size: 14px; line-height: 1.42; }
 }
 
 @media (prefers-reduced-motion: reduce) {
