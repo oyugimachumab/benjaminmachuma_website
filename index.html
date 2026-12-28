@@ -49,13 +49,15 @@
   <link rel="stylesheet" href="assets/fonts/inter-tight.css" />
   <link rel="stylesheet" href="assets/button.css" />
   <link rel="stylesheet" href="styles.css" />
+  <!-- marks the page as script-enabled before it paints; without it the page shows as a plain vertical layout -->
+  <script src="assets/head.js"></script>
 </head>
 <body>
 
   <!-- ============ TOP BAR ============ -->
   <header class="topbar">
     <a href="./" class="brand" data-scene="0" rel="home">Benjamin Machuma</a>
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
       <span class="menu-word">Menu</span>
       <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
     </button>
@@ -76,8 +78,9 @@
         <p class="menu-contact">
           <a href="mailto:oyugimachumab@gmail.com">oyugimachumab@gmail.com</a><br />
           <a href="tel:+17174496438">(717) 449-6438</a><br />
-          <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
         </p>
+        <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false">Pause motion</button>
       </aside>
     </div>
   </div>
@@ -121,7 +124,7 @@
                   <div class="sheet">
                     <div class="sheet-main">
                       <!-- small phones only: the portrait floats inside the page so the text wraps beside it -->
-                      <img class="sheet-portrait" src="assets/benjamin-full.webp" width="417" height="1023" alt="" draggable="false" />
+                      <img class="sheet-portrait" src="assets/benjamin-full.webp" width="417" height="1023" alt="Benjamin Machuma in a tan suit" draggable="false" />
                       <h2 class="about-title">Hi, I'm Ben.</h2>
                       <p class="standfirst">I'm a Computer Science and Business Administration student at Northeastern University, Class of 2030.</p>
                       <div class="sheet-body">
@@ -207,7 +210,7 @@
               <!-- ===== Projects =====
                    Each project is one framed, clickable cover that opens it, like a game portal.
                    To add one, copy a <li class="slot"><a class="project">…</a></li> block,
-                   change the link, cover image (4:3, e.g. 960x720), alt text, plaque and caption,
+                   change the link, cover image (4:3, 640x480 in assets/projects/), plaque and caption,
                    and remove one "Coming soon" slot. -->
               <article class="scene scene-projects" data-name="Projects" id="projects">
                 <div class="lamp lamp-wide" aria-hidden="true"></div>
@@ -217,17 +220,17 @@
                     <ul class="hanging" aria-label="Projects">
                       <li class="slot slot-project">
                         <a class="project" href="/games/hedge-hop-golf/">
-                          <span class="gframe g-proj"><span class="painting"><img src="games/hedge-hop-golf/cover.webp" width="960" height="720" alt="A mini golf course with a wall of bushes, a pond and a hole with a red flag" decoding="async" draggable="false" /></span></span>
+                          <span class="gframe g-proj"><span class="painting"><img src="assets/projects/hedge-hop-golf.webp" width="640" height="480" alt="" decoding="async" draggable="false" /></span></span>
                           <span class="plaque">Hedge Hop Golf</span>
                           <span class="caption">A mini golf game with five courses. Plays in your browser.</span>
                         </a>
                       </li>
-                      <li class="slot slot-b" aria-label="Coming soon"><span class="empty-frame" aria-hidden="true"></span><span class="plaque" aria-hidden="true">Coming soon</span></li>
-                      <li class="slot slot-c" aria-label="Coming soon"><span class="empty-frame" aria-hidden="true"></span><span class="plaque" aria-hidden="true">Coming soon</span></li>
+                      <li class="slot slot-b"><span class="empty-frame" aria-hidden="true"></span><span class="plaque">Coming soon</span></li>
+                      <li class="slot slot-c"><span class="empty-frame" aria-hidden="true"></span><span class="plaque">Coming soon</span></li>
                     </ul>
                     <aside class="notice">
                       <p class="notice-kicker">Still hanging</p>
-                      <p class="notice-text">Click a frame to open the project. More games and projects are on their way.</p>
+                      <p class="notice-text">Choose a frame to open the project. More games and projects are on their way.</p>
                       <a href="#contact" class="text-link" data-scene="4">Ask me about them</a>
                     </aside>
                   </div>
@@ -242,14 +245,14 @@
                   <p class="contact-sub">I'm open to internships, projects and conversations about building things.</p>
                   <div class="contact-actions">
                     <a href="mailto:oyugimachumab@gmail.com" class="ts-button"><span>Email me</span></a>
-                    <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener" class="text-link">LinkedIn</a>
+                    <a href="https://www.linkedin.com/in/benjamin-machuma-b7b751383" target="_blank" rel="noopener" class="text-link">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
                     <a href="tel:+17174496438" class="text-link">(717) 449-6438</a>
                   </div>
                 </div>
                 <p class="fine">
                   © <span id="year">2026</span> Benjamin Machuma. All rights reserved; the text and portrait photos may not be reused without permission.
                   Focus photos: Christina Morillo / #WOCinTech Chat, CC0, via StockSnap. Type: Inter Tight, SIL Open Font License.
-                  A personal site, not affiliated with or endorsed by Northeastern University. <a href="/privacy.html">Privacy</a>
+                  A personal site, not affiliated with or endorsed by Northeastern University. <a href="/privacy">Privacy</a>
                 </p>
               </article>
             </div>
@@ -262,7 +265,7 @@
           </div>
         </div>
 
-        <div class="hud">
+        <div class="hud" aria-hidden="true">
           <p class="hud-name" id="hudName">Entrance</p>
           <div class="hud-bar"><i id="hudBar"></i></div>
           <p class="hud-hint" id="hudHint">Scroll or drag to walk through</p>
