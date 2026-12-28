@@ -1,0 +1,16 @@
+/* Simple text pages (privacy) in the White Cube style */
+body {
+  margin: 0;
+  background: #f3f1ec;
+  color: #111;
+  font: 17px/1.6 "Inter Tight", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 40rem; margin: 0 auto; padding: clamp(48px, 10vh, 110px) 22px 80px; }
+h1 { font-weight: 900; letter-spacing: -0.045em; font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: 0.95; margin: 0 0 28px; }
+h2 { font-weight: 800; letter-spacing: -0.02em; font-size: 1.2rem; margin: 32px 0 6px; }
+p { margin: 0 0 14px; color: #2a2824; }
+a { color: #1f3dff; text-underline-offset: 0.2em; }
+a:focus-visible { outline: 2px solid #1f3dff; outline-offset: 3px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #111; }
+.updated { margin-top: 36px; font-size: 14px; color: #5b5850; }

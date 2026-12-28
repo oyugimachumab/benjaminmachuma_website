@@ -35,8 +35,6 @@
     "name": "Benjamin Machuma",
     "url": "https://benjaminmachuma.com/",
     "image": "https://benjaminmachuma.com/assets/benjamin-coin.webp",
-    "email": "mailto:oyugimachumab@gmail.com",
-    "telephone": "+1-717-449-6438",
     "jobTitle": "Student",
     "affiliation": { "@type": "CollegeOrUniversity", "name": "Northeastern University", "url": "https://www.northeastern.edu/" },
     "birthPlace": { "@type": "Place", "name": "Kenya" },
@@ -70,7 +68,8 @@
         <a href="#entrance" data-scene="0">Entrance</a>
         <a href="#about" data-scene="1">About</a>
         <a href="#focus" data-scene="2">Focus</a>
-        <a href="#contact" data-scene="3">Contact</a>
+        <a href="#projects" data-scene="3">Projects</a>
+        <a href="#contact" data-scene="4">Contact</a>
       </nav>
       <aside class="menu-info">
         <p>Computer Science &amp; Business Administration<br />Northeastern University, Class of 2030<br />From Lancaster, Pennsylvania</p>
@@ -86,7 +85,7 @@
   <!-- ============ GALLERY ============ -->
   <main>
     <section class="gallery" id="gallery" aria-label="Gallery">
-      <div class="snaps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="snaps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
       <div class="stage" id="stage">
         <div class="camera" id="camera">
@@ -104,7 +103,7 @@
                   </h1>
                   <div class="entrance-row">
                     <p class="context">I study computer science and business administration at Northeastern University. Class of 2030, from Lancaster, Pennsylvania.</p>
-                    <a href="#contact" class="ts-button" data-scene="3"><span>Get in touch</span></a>
+                    <a href="#contact" class="ts-button" data-scene="4"><span>Get in touch</span></a>
                   </div>
                 </div>
               </article>
@@ -205,6 +204,36 @@
                 </div>
               </article>
 
+              <!-- ===== Projects =====
+                   Each project is one framed, clickable cover that opens it, like a game portal.
+                   To add one, copy a <li class="slot"><a class="project">…</a></li> block,
+                   change the link, cover image (4:3, e.g. 960x720), alt text, plaque and caption,
+                   and remove one "Coming soon" slot. -->
+              <article class="scene scene-projects" data-name="Projects" id="projects">
+                <div class="lamp lamp-wide" aria-hidden="true"></div>
+                <div class="projects-wrap">
+                  <h2 class="room-title">Projects</h2>
+                  <div class="install">
+                    <ul class="hanging" aria-label="Projects">
+                      <li class="slot slot-project">
+                        <a class="project" href="/games/hedge-hop-golf/">
+                          <span class="gframe g-proj"><span class="painting"><img src="games/hedge-hop-golf/cover.webp" width="960" height="720" alt="A mini golf course with a wall of bushes, a pond and a hole with a red flag" decoding="async" draggable="false" /></span></span>
+                          <span class="plaque">Hedge Hop Golf</span>
+                          <span class="caption">A mini golf game with five courses. Plays in your browser.</span>
+                        </a>
+                      </li>
+                      <li class="slot slot-b" aria-label="Coming soon"><span class="empty-frame" aria-hidden="true"></span><span class="plaque" aria-hidden="true">Coming soon</span></li>
+                      <li class="slot slot-c" aria-label="Coming soon"><span class="empty-frame" aria-hidden="true"></span><span class="plaque" aria-hidden="true">Coming soon</span></li>
+                    </ul>
+                    <aside class="notice">
+                      <p class="notice-kicker">Still hanging</p>
+                      <p class="notice-text">Click a frame to open the project. More games and projects are on their way.</p>
+                      <a href="#contact" class="text-link" data-scene="4">Ask me about them</a>
+                    </aside>
+                  </div>
+                </div>
+              </article>
+
               <!-- ===== Contact ===== -->
               <article class="scene scene-contact" data-name="Contact" id="contact">
                 <div class="lamp lamp-left" aria-hidden="true"></div>
@@ -218,8 +247,9 @@
                   </div>
                 </div>
                 <p class="fine">
-                  © <span id="year"></span> Benjamin Machuma.
-                  Photos: Christina Morillo, CC0, via StockSnap.
+                  © <span id="year">2026</span> Benjamin Machuma. All rights reserved; the text and portrait photos may not be reused without permission.
+                  Focus photos: Christina Morillo / #WOCinTech Chat, CC0, via StockSnap. Type: Inter Tight, SIL Open Font License.
+                  A personal site, not affiliated with or endorsed by Northeastern University. <a href="/privacy.html">Privacy</a>
                 </p>
               </article>
             </div>
@@ -228,6 +258,7 @@
             <div class="pillar" style="--i:1" aria-hidden="true"></div>
             <div class="pillar" style="--i:2" aria-hidden="true"></div>
             <div class="pillar" style="--i:3" aria-hidden="true"></div>
+            <div class="pillar" style="--i:4" aria-hidden="true"></div>
           </div>
         </div>
 

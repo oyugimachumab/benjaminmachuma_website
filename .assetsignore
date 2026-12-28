@@ -1,0 +1,17 @@
+# Files in the repo that are not part of the website (Cloudflare Workers static assets skips these)
+.git
+.gitignore
+.assetsignore
+.claude
+.taste-skill
+.wrangler
+.dev.vars*
+.env*
+explorations
+node_modules
+README.md
+wrangler.json
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json

@@ -30,6 +30,21 @@ measure();
 let current = progress() * (N - 1) * vw;
 let active = -1;
 
+// ===== Open the room named in the address, e.g. /#projects =====
+// (used by "Back to projects" in the games). Jumps straight there, no walk.
+function openFromHash() {
+  const i = scenes.findIndex((s) => s.id && "#" + s.id === location.hash);
+  if (i < 0) return;
+  measure();
+  stage.scrollLeft = 0;
+  window.scrollTo(0, gallery.offsetTop + (i / (N - 1)) * maxScroll);
+  current = progress() * (N - 1) * vw;
+}
+if ("scrollRestoration" in history && location.hash) history.scrollRestoration = "manual";
+openFromHash();
+addEventListener("load", openFromHash);
+addEventListener("hashchange", openFromHash);
+
 function setActive(i) {
   if (i === active) return;
   active = i;

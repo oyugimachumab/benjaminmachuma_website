@@ -1,2 +1,7 @@
 .claude/skills/
 .taste-skill/
+explorations/
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
