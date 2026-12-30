@@ -17,6 +17,24 @@ button {
   border: none;
 }
 
+/* Keyboard focus ring (only shows for keyboard users, not on click) */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid #fff6c9; outline-offset: 3px; }
+#game:focus-visible { outline-offset: -3px; }
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ===== Screens: only one is visible at a time ===== */
 .screen {
   position: fixed;

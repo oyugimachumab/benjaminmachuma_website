@@ -157,7 +157,10 @@ const Sound = {
 };
 
 function refreshSoundButtons() {
-  document.querySelectorAll(".sound-toggle").forEach((b) => (b.textContent = Sound.on ? "🔊" : "🔇"));
+  document.querySelectorAll(".sound-toggle").forEach((b) => {
+    b.textContent = Sound.on ? "🔊" : "🔇";
+    b.setAttribute("aria-pressed", Sound.on ? "true" : "false");
+  });
 }
 document.querySelectorAll(".sound-toggle").forEach((b) =>
   b.addEventListener("click", () => {
@@ -196,9 +199,20 @@ function totalStars() {
 // ================================================================
 let currentScreen = "intro";
 function showScreen(id) {
+  const from = currentScreen;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
   currentScreen = id;
   if (id === "menu") buildMenu();
+  // Put keyboard focus somewhere useful on the new screen
+  const cards = [...document.querySelectorAll(".level-card")];
+  let target = null;
+  if (id === "intro") target = $("playBtn");
+  else if (id === "level") target = $("game");
+  else if (id === "menu") {
+    const next = cards.findIndex((c, i) => isUnlocked(i) && !progress.best[i]);
+    target = from === "level" ? cards[game.index] : cards[next >= 0 ? next : 0];
+  }
+  if (target) target.focus({ preventScroll: true });
 }
 
 // --- Intro page ---
@@ -245,8 +259,12 @@ function buildMenu() {
     const card = document.createElement("button");
     card.className = "level-card" + (unlocked ? "" : " locked");
     const stars = best ? best.stars : 0;
+    card.setAttribute("aria-label", unlocked
+      ? `Course ${i + 1}: ${L.name}. Par ${L.par}. ${best ? `Best ${best.strokes}, ${stars} of 3 stars` : "Not played"}`
+      : `Course ${i + 1}: ${L.name}. Locked`);
+    if (!unlocked) card.setAttribute("aria-disabled", "true");
     card.innerHTML = `
-      <canvas width="400" height="400"></canvas>
+      <canvas width="400" height="400" aria-hidden="true"></canvas>
       <div class="num">${i + 1}</div>
       ${unlocked ? "" : '<div class="lock">🔒</div>'}
       <div class="name">${L.name}</div>
@@ -284,8 +302,42 @@ $("resetBtn").addEventListener("click", () => {
 // ================================================================
 //  The level page: game state
 // ================================================================
-const canvas = $("game");
-const ctx = canvas.getContext("2d");
+let canvas = $("game");
+
+// The lighting renderer (fx.js) needs WebGL2. If it's missing, the game
+// falls back to drawing the plain 2D course straight onto the canvas.
+// (add ?flat to the address to see the game without lighting)
+const lit = !/[?&]flat\b/.test(location.search) && typeof FX !== "undefined" && FX.init(canvas);
+if (!lit && canvas.getContext("2d") === null) {
+  const fresh = canvas.cloneNode();
+  canvas.replaceWith(fresh);
+  canvas = fresh;
+}
+function makeLayer() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 800;
+  return c;
+}
+// scene = the colours; matA / matB = height, roughness and other material maps; over = UI on top
+const layers = lit ? { scene: makeLayer(), matA: makeLayer(), matB: makeLayer(), over: makeLayer() } : { scene: canvas };
+const ctx = layers.scene.getContext("2d");
+const actx = lit ? layers.matA.getContext("2d") : null;
+const bctx = lit ? layers.matB.getContext("2d") : null;
+const octx = lit ? layers.over.getContext("2d") : ctx;
+
+// Render sharper on big or high-density screens; drop the resolution if the computer struggles
+let renderScale = 1;
+let quality = 1;
+function updateRenderScale() {
+  const w = canvas.getBoundingClientRect().width;
+  if (!w) return;
+  const maxScale = matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
+  let s = Math.min(maxScale, (w * (window.devicePixelRatio || 1)) / 800) * quality;
+  s = Math.max(0.75, Math.round(s * 4) / 4);
+  if (s === renderScale && layers.scene.width === Math.round(800 * s)) return;
+  renderScale = s;
+  for (const c of Object.values(layers)) c.width = c.height = Math.round(800 * s);
+}
 
 const ball = { x: 0, y: 0, vx: 0, vy: 0, z: 0, vz: 0, scale: 1 };
 const game = {
@@ -299,6 +351,7 @@ const game = {
   aiming: false,
   aimStart: null,
   aimNow: null,
+  keyAim: null,         // { angle, pull } for aiming with the arrow keys
   particles: [],
   texts: [],
   shake: 0,
@@ -330,8 +383,12 @@ function resetLevel() {
   game.texts = [];
   game.trail = [];
   game.aiming = false;
+  game.keyAim = null;
   game.padCooldown = 0;
-  $("winModal").classList.remove("show");
+  if ($("winModal").classList.contains("show")) {
+    $("winModal").classList.remove("show");
+    if (currentScreen === "level") $("game").focus({ preventScroll: true });
+  }
   updateHud();
 }
 
@@ -371,8 +428,8 @@ function moverVel(m, t) {
 function getPointerPos(event) {
   const rect = canvas.getBoundingClientRect();
   return {
-    x: (event.clientX - rect.left) * (canvas.width / rect.width),
-    y: (event.clientY - rect.top) * (canvas.height / rect.height)
+    x: (event.clientX - rect.left) * (800 / rect.width),
+    y: (event.clientY - rect.top) * (800 / rect.height)
   };
 }
 
@@ -388,6 +445,7 @@ canvas.addEventListener("pointerdown", (e) => {
   Sound.init();
   if (game.state !== "play" || !isResting()) return;
   canvas.setPointerCapture(e.pointerId);
+  game.keyAiming = false;
   game.aiming = true;
   game.aimStart = getPointerPos(e);
   game.aimNow = game.aimStart;
@@ -396,8 +454,14 @@ canvas.addEventListener("pointermove", (e) => {
   if (game.aiming) game.aimNow = getPointerPos(e);
 });
 canvas.addEventListener("pointerup", () => {
-  if (!game.aiming) return;
+  if (!game.aiming || game.keyAiming) return;
+  shoot();
+});
+canvas.addEventListener("pointercancel", () => { if (!game.keyAiming) game.aiming = false; });
+
+function shoot() {
   game.aiming = false;
+  game.keyAiming = false;
   const shot = getShot();
   if (!shot || shot.pull < 8) return; // tiny drag = cancel
 
@@ -409,8 +473,55 @@ canvas.addEventListener("pointerup", () => {
   updateHud();
   Sound.hit(shot.pull / PHYS.maxPull);
   burst(ball.x, ball.y, 8, ["#ffffff", "#d8ffb0"], 2.5);
-});
-canvas.addEventListener("pointercancel", () => (game.aiming = false));
+  game.wasMoving = true;
+}
+
+// --- Aiming with the keyboard ---
+// Left/Right turn the aim, Up/Down change the power, Shift for small steps, Space shoots.
+const heldKeys = new Set();
+const AIM_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+let announceTimer = null;
+function announce(text) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => ($("announce").textContent = text), 350);
+}
+function holeAngle() {
+  return Math.atan2(game.level.hole.y - ball.y, game.level.hole.x - ball.x);
+}
+function startKeyAim() {
+  if (!game.keyAim) game.keyAim = { angle: holeAngle(), pull: PHYS.maxPull * 0.4 };
+  game.aiming = true;
+  game.keyAiming = true;
+  syncKeyAim();
+}
+function syncKeyAim() {
+  // the drag code works from a start and end point, so make one up from the angle and power
+  const k = game.keyAim;
+  game.aimStart = { x: ball.x, y: ball.y };
+  game.aimNow = { x: ball.x - Math.cos(k.angle) * k.pull, y: ball.y - Math.sin(k.angle) * k.pull };
+}
+function describeAim() {
+  const k = game.keyAim;
+  let off = ((k.angle - holeAngle()) * 180) / Math.PI;
+  off = Math.round(((off + 540) % 360) - 180);
+  const dir = off === 0 ? "straight at the hole" : `${Math.abs(off)} degrees ${off > 0 ? "right" : "left"} of the hole`;
+  const power = Math.round((k.pull / PHYS.maxPull) * 100);
+  return `Power ${power} percent${k.pull >= PHYS.maxPull * PHYS.chipPoint ? ", chip shot" : ""}, aiming ${dir}`;
+}
+function keyAimStep() {
+  if (game.state !== "play" || !isResting() || !AIM_KEYS.some((k) => heldKeys.has(k))) return;
+  if (!game.keyAiming) startKeyAim();
+  const fine = heldKeys.has("Shift");
+  const k = game.keyAim;
+  const turn = fine ? 0.006 : 0.035;
+  const push = fine ? 0.4 : 2;
+  if (heldKeys.has("ArrowLeft")) k.angle -= turn;
+  if (heldKeys.has("ArrowRight")) k.angle += turn;
+  if (heldKeys.has("ArrowUp")) k.pull = Math.min(PHYS.maxPull, k.pull + push);
+  if (heldKeys.has("ArrowDown")) k.pull = Math.max(10, k.pull - push);
+  syncKeyAim();
+  announce(describeAim());
+}
 
 function getShot() {
   if (!game.aimStart || !game.aimNow) return null;
@@ -441,6 +552,12 @@ function update() {
     return;
   }
   if (game.state !== "play") return;
+  keyAimStep();
+  if (game.wasMoving && isResting()) {
+    game.wasMoving = false;
+    if (game.keyAiming) syncKeyAim();
+    announce(`Ball stopped. ${game.strokes} stroke${game.strokes === 1 ? "" : "s"}, par ${game.level.par}.`);
+  }
 
   const L = game.level;
 
@@ -681,6 +798,7 @@ function finishLevel() {
   $("winNext").textContent = last ? "🏆 Finish" : "Next ⟶";
   $("toast").classList.remove("show");
   $("winModal").classList.add("show");
+  $("winNext").focus({ preventScroll: true });
   Sound.win();
 }
 
@@ -695,12 +813,43 @@ $("hudMenu").addEventListener("click", () => { Sound.click(); game.state = "idle
 $("hudRestart").addEventListener("click", () => { Sound.click(); resetLevel(); });
 
 window.addEventListener("keydown", (e) => {
-  if (currentScreen === "intro" && (e.key === "Enter" || e.key === " ") && !$("playBtn").disabled) $("playBtn").click();
+  // a focused button already handles Enter and Space itself
+  const onButton = document.activeElement && document.activeElement.tagName === "BUTTON";
+  if (e.key === "Shift") heldKeys.add("Shift");
+  if (currentScreen === "intro" && !onButton && (e.key === "Enter" || e.key === " ") && !$("playBtn").disabled) $("playBtn").click();
   if (currentScreen !== "level") return;
-  if (e.key === "Escape") $("hudMenu").click();
-  if (e.key === "r" || e.key === "R") resetLevel();
-  if (e.key === "Enter" && game.state === "won") $("winNext").click();
+  const won = $("winModal").classList.contains("show");
+
+  if (won && e.key === "Tab") {
+    // keep Tab inside the win box while it's open
+    const btns = [$("winRetry"), $("winMenu"), $("winNext")];
+    const i = btns.indexOf(document.activeElement);
+    e.preventDefault();
+    btns[(i + (e.shiftKey ? btns.length - 1 : 1)) % btns.length].focus();
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); $("hudMenu").click(); return; }
+  if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) { resetLevel(); return; }
+  if (won) {
+    if (e.key === "Enter" && !onButton) $("winNext").click();
+    return;
+  }
+  if (onButton) return; // let Tab users reach the HUD buttons without aiming
+  if (AIM_KEYS.includes(e.key)) {
+    e.preventDefault();
+    Sound.init();
+    heldKeys.add(e.key);
+  }
+  if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+    e.preventDefault();
+    if (game.state === "play" && isResting()) {
+      if (game.keyAiming) shoot();
+      else { startKeyAim(); announce(describeAim() + ". Press Space again to shoot."); }
+    }
+  }
 });
+window.addEventListener("keyup", (e) => heldKeys.delete(e.key));
+window.addEventListener("blur", () => heldKeys.clear());
 
 // ================================================================
 //  Particles and floating text
@@ -746,7 +895,8 @@ function updateParticles() {
 //  Drawing
 // ================================================================
 // Draws the whole course (no ball). Also used for the menu previews.
-function drawCourse(g, L, t, coins) {
+// lit = true when the lighting renderer adds real shadows (so skip the painted ones)
+function drawCourse(g, L, t, coins, lit = false) {
   g.drawImage(cleanBg, 0, 0, 800, 800);
 
   // Sand traps
@@ -923,8 +1073,10 @@ function drawCourse(g, L, t, coins) {
 
   // Low hedges (stump tiles)
   for (const [n, h] of L.hedges.entries()) {
-    g.fillStyle = "rgba(0,0,0,0.25)";
-    g.fillRect(h.x + 5, h.y + 7, h.w, h.h);
+    if (!lit) {
+      g.fillStyle = "rgba(0,0,0,0.25)";
+      g.fillRect(h.x + 5, h.y + 7, h.w, h.h);
+    }
     const across = h.w >= h.h;
     const count = Math.max(1, Math.round(across ? h.w / h.h : h.h / h.w));
     const tw = across ? h.w / count : h.w;
@@ -938,10 +1090,12 @@ function drawCourse(g, L, t, coins) {
 
   // Tall bushes
   const drawBush = (x, y, r, i, sway) => {
-    g.beginPath();
-    g.ellipse(x + 6, y + 9, r * 1.1, r * 0.95, 0, 0, Math.PI * 2);
-    g.fillStyle = "rgba(0,0,0,0.3)";
-    g.fill();
+    if (!lit) {
+      g.beginPath();
+      g.ellipse(x + 6, y + 9, r * 1.1, r * 0.95, 0, 0, Math.PI * 2);
+      g.fillStyle = "rgba(0,0,0,0.3)";
+      g.fill();
+    }
     g.save();
     g.translate(x, y);
     g.rotate(sway);
@@ -963,6 +1117,22 @@ function drawCourse(g, L, t, coins) {
     g.setLineDash([]);
     drawBush(p.x, p.y, m.r, i + 1, Math.sin(t * 4 + i) * 0.12);
   });
+
+  // Flag shadow on the grass (the sun is up and to the left)
+  g.strokeStyle = "rgba(0, 30, 0, 0.22)";
+  g.lineWidth = 3;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(H.x, H.y);
+  g.lineTo(H.x + 30, H.y + 34);
+  g.stroke();
+  g.fillStyle = "rgba(0, 30, 0, 0.16)";
+  g.beginPath();
+  g.moveTo(H.x + 30, H.y + 34);
+  g.lineTo(H.x + 46, H.y + 40);
+  g.lineTo(H.x + 23, H.y + 26);
+  g.fill();
+  g.lineCap = "butt";
 
   // Flag (drawn on top so it pokes out)
   g.strokeStyle = "#f4f4f4";
@@ -1007,79 +1177,322 @@ function drawBallAt(g, x, y, z, scale) {
   g.stroke();
 }
 
+// ================================================================
+//  Material maps for the lighting renderer (see fx.js)
+//  matA: R = height that casts shadows, G = roughness, B = leafiness (light glows through)
+//  matB: R = glow, G = metal, B = height that doesn't cast shadows (ball, coins)
+//  Height 1.0 = 60 course pixels.
+// ================================================================
+const matA = (h, rough, leaf) => `rgb(${(h * 255) | 0},${(rough * 255) | 0},${(leaf * 255) | 0})`;
+const matB = (glow, metal, h) => `rgb(${(glow * 255) | 0},${(metal * 255) | 0},${(h * 255) | 0})`;
+
+// A rounded hump: f goes 1 in the middle → 0 at the edge, shaped like a half sphere
+const DOME = [[0, 1], [0.4, 0.93], [0.6, 0.8], [0.75, 0.66], [0.88, 0.47], [0.96, 0.28], [1, 0]];
+function dome(g, x, y, r, color) {
+  const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  for (const [stop, f] of DOME) grad.addColorStop(stop, color(f));
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+}
+
+// Height versions of the bush and hedge tiles, cut to the same leafy outline
+let heightTiles = null;
+function makeHeightTiles() {
+  const make = (sheet, tiles, i, paint) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d");
+    paint(g);
+    g.globalCompositeOperation = "destination-in";
+    drawTile(g, sheet, tiles, i, 0, 0, 256, 256);
+    return c;
+  };
+  heightTiles = {
+    bush: BUSH_TILES.map((_, i) =>
+      make(images.bushes, BUSH_TILES, i, (g) => {
+        // rounded like a real bush: high in the middle, easing down to the ground at the edge
+        g.fillStyle = matA(0, 0.75, 0.9);
+        g.fillRect(0, 0, 256, 256);
+        const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+        [[0, 1], [0.45, 0.82], [0.7, 0.5], [0.86, 0.2], [1, 0]].forEach(([stop, f]) => grad.addColorStop(stop, matA(0.7 * f, 0.75, 0.9)));
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+      })
+    ),
+    stump: STUMP_TILES.map((_, i) =>
+      make(images.stumps, STUMP_TILES, i, (g) => {
+        // a flat-topped hedge with a dip in the middle where the stump is
+        const grad = g.createRadialGradient(128, 128, 0, 128, 128, 181);
+        [[0, 0.26], [0.3, 0.3], [0.5, 0.46], [0.75, 0.45], [1, 0.3]].forEach(([stop, h]) => grad.addColorStop(stop, matA(h, 0.8, 0.75)));
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+      })
+    )
+  };
+}
+
+// Height map of the hedge border in the background picture: a row of soft
+// leafy humps that fades into the grass (made once, it never changes)
+let borderHeight = null;
+function makeBorderHeight() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 800;
+  const g = c.getContext("2d");
+  g.fillStyle = matA(0.35, 0.75, 0.8);
+  for (const w of BORDER) g.fillRect(w.x, w.y, w.w, w.h);
+  g.globalCompositeOperation = "lighten"; // where bumps overlap, keep the taller one
+  const bump = (x, y) => {
+    const grad = g.createRadialGradient(x, y, 0, x, y, 58);
+    [[0, 1], [0.3, 0.86], [0.6, 0.45], [0.85, 0.1], [1, 0]].forEach(([stop, f]) => grad.addColorStop(stop, matA(0.35 + 0.25 * f, 0.75, 0.8)));
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(x, y, 58, 0, Math.PI * 2);
+    g.fill();
+  };
+  for (let i = 0; i < 10; i++) {
+    bump(40 + 80 * i, 38);
+    bump(40 + 80 * i, 762);
+    bump(38, 40 + 80 * i);
+    bump(762, 40 + 80 * i);
+  }
+  // Cut out the playing area with a soft 16px edge
+  g.globalCompositeOperation = "destination-out";
+  const F = 8, x0 = 75, x1 = 729, y0 = 75, y1 = 715;
+  g.fillStyle = "#000";
+  g.fillRect(x0 + F, y0 + F, x1 - x0 - 2 * F, y1 - y0 - 2 * F);
+  const strip = (gx0, gy0, gx1, gy1, rx, ry, rw, rh) => {
+    const grad = g.createLinearGradient(gx0, gy0, gx1, gy1);
+    grad.addColorStop(0, "rgba(0,0,0,0)");
+    grad.addColorStop(1, "rgba(0,0,0,1)");
+    g.fillStyle = grad;
+    g.fillRect(rx, ry, rw, rh);
+  };
+  strip(0, y0 - F, 0, y0 + F, x0 + F, y0 - F, x1 - x0 - 2 * F, 2 * F);   // top
+  strip(0, y1 + F, 0, y1 - F, x0 + F, y1 - F, x1 - x0 - 2 * F, 2 * F);   // bottom
+  strip(x0 - F, 0, x0 + F, 0, x0 - F, y0 + F, 2 * F, y1 - y0 - 2 * F);   // left
+  strip(x1 + F, 0, x1 - F, 0, x1 - F, y0 + F, 2 * F, y1 - y0 - 2 * F);   // right
+  // rounded corners
+  for (const [cx, cy] of [[x0 + F, y0 + F], [x1 - F, y0 + F], [x0 + F, y1 - F], [x1 - F, y1 - F]]) {
+    const grad = g.createRadialGradient(cx, cy, 0, cx, cy, 2 * F);
+    grad.addColorStop(0, "rgba(0,0,0,1)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(cx - 2 * F, cy - 2 * F, 4 * F, 4 * F);
+  }
+  borderHeight = c;
+}
+
+function drawMaterials(a, b, L, t) {
+  // Grass everywhere to start
+  a.fillStyle = matA(0, 0.8, 0);
+  a.fillRect(-20, -20, 840, 840);
+  b.fillStyle = matB(0, 0, 0);
+  b.fillRect(-20, -20, 840, 840);
+
+  // The hedge border painted in the background picture
+  a.drawImage(borderHeight, 0, 0, 800, 800);
+
+  const ellipse = (g, e, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(e.x, e.y, e.rx, e.ry, 0, 0, Math.PI * 2);
+    g.fill();
+  };
+  for (const sd of L.sand) ellipse(a, sd, matA(0, 0.97, 0));   // dull and grainy
+  for (const w of L.water) ellipse(a, w, matA(0, 0.05, 0));    // glassy
+
+  const H = L.hole;
+  a.fillStyle = matA(0, 0.62, 0);                              // putting green is smoother
+  a.beginPath();
+  a.arc(H.x, H.y, 64, 0, Math.PI * 2);
+  a.fill();
+  a.fillStyle = matA(0, 1, 0);
+  a.beginPath();
+  a.arc(H.x, H.y, PHYS.holeRadius + 1, 0, Math.PI * 2);
+  a.fill();
+
+  a.fillStyle = matA(0.02, 0.55, 0);                           // stone tee
+  a.fillRect(L.tee.x - 28, L.tee.y - 28, 56, 56);
+
+  // Jump pads and speed arrows glow
+  for (const j of L.jumps) {
+    const pulse = 1 + Math.sin(t * 6) * 0.06;
+    a.fillStyle = matA(0.03, 0.45, 0);
+    a.beginPath();
+    a.arc(j.x, j.y, 24 * pulse, 0, Math.PI * 2);
+    a.fill();
+    b.fillStyle = matB(0.28 + 0.12 * Math.sin(t * 6), 0, 0);
+    b.beginPath();
+    b.arc(j.x, j.y, 24 * pulse, 0, Math.PI * 2);
+    b.fill();
+  }
+  for (const bo of L.boosts) {
+    for (const [g, color] of [[a, matA(0.02, 0.4, 0)], [b, matB(0.55, 0, 0)]]) {
+      g.save();
+      g.translate(bo.x, bo.y);
+      g.rotate((bo.angle * Math.PI) / 180);
+      g.fillStyle = color;
+      g.beginPath();
+      g.roundRect(-32, -24, 64, 48, 10);
+      g.fill();
+      g.restore();
+    }
+  }
+
+  // Coins: shiny gold with a little glint
+  for (const c of game.coins) {
+    if (c.taken) continue;
+    const bob = Math.sin(t * 3 + c.x) * 3;
+    const spin = Math.max(Math.abs(Math.cos(t * 2.5 + c.y)), 0.15);
+    for (const [g, color] of [[a, () => matA(0, 0.3, 0)], [b, (f) => matB(0.22, 1, (2 + 4 * f) / 60)]]) {
+      g.save();
+      g.translate(c.x, c.y + bob - 4);
+      g.scale(spin, 1);
+      dome(g, 0, 0, 11, color);
+      g.restore();
+    }
+  }
+
+  // Low hedges
+  for (const [n, h] of L.hedges.entries()) {
+    const across = h.w >= h.h;
+    const count = Math.max(1, Math.round(across ? h.w / h.h : h.h / h.w));
+    const tw = across ? h.w / count : h.w;
+    const th = across ? h.h : h.h / count;
+    for (let i = 0; i < count; i++) {
+      const x = across ? h.x + i * tw : h.x;
+      const y = across ? h.y : h.y + i * th;
+      a.drawImage(heightTiles.stump[(i + n) % 3], x - 2, y - 2, tw + 4, th + 4);
+    }
+  }
+
+  // Tall bushes (same sway as the colour picture)
+  const bush = (x, y, r, i, sway) => {
+    a.save();
+    a.translate(x, y);
+    a.rotate(sway);
+    const size = r * 2.35;
+    a.drawImage(heightTiles.bush[i % 3], -size / 2, -size / 2, size, size);
+    a.restore();
+  };
+  L.bushes.forEach((bu, i) => bush(bu.x, bu.y, bu.r, i, Math.sin(t * 1.5 + i) * 0.04));
+  L.movers.forEach((m, i) => {
+    const p = moverPos(m, t);
+    bush(p.x, p.y, m.r, i + 1, Math.sin(t * 4 + i) * 0.12);
+  });
+
+  // The ball: glossy, round, and it never shadows itself out
+  if (game.state !== "won") {
+    const r = PHYS.ballRadius * ball.scale;
+    const size = r * (1 + ball.z / 80);
+    a.fillStyle = matA(0, 0.32, 0);
+    a.beginPath();
+    a.arc(ball.x, ball.y - ball.z, size, 0, Math.PI * 2);
+    a.fill();
+    dome(b, ball.x, ball.y - ball.z, size, (f) => matB(0, 0, Math.min(1, (ball.z + f * size) / 60)));
+  }
+}
+
 function draw() {
   const L = game.level;
-  ctx.save();
-  if (game.shake > 0.3) ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
-  drawCourse(ctx, L, game.time, game.coins);
+  updateRenderScale();
+  const R = renderScale;
+  let sx = 0, sy = 0;
+  if (game.shake > 0.3) {
+    sx = (Math.random() - 0.5) * game.shake;
+    sy = (Math.random() - 0.5) * game.shake;
+  }
+  const place = (g) => g.setTransform(R, 0, 0, R, sx * R, sy * R);
 
+  // 1. the colours
+  place(ctx);
+  drawCourse(ctx, L, game.time, game.coins, lit);
+  if (game.state !== "won") drawBallAt(ctx, ball.x, ball.y, ball.z, ball.scale);
+
+  // 2. the material maps the lighting reads
+  if (lit) {
+    place(actx);
+    place(bctx);
+    drawMaterials(actx, bctx, L, game.time);
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, layers.over.width, layers.over.height);
+    place(octx);
+  }
+
+  // 3. UI and effects on top (not lit)
+  drawOverlay(octx);
+
+  if (lit) FX.render(layers, game.time);
+}
+
+function drawOverlay(g) {
   // Trail behind a fast ball
   if (game.trail.length > 1 && speedOf() > 2) {
     for (let i = 1; i < game.trail.length; i++) {
       const a = i / game.trail.length;
-      ctx.strokeStyle = `rgba(255,255,255,${a * 0.35})`;
-      ctx.lineWidth = PHYS.ballRadius * 1.4 * a;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(game.trail[i - 1].x, game.trail[i - 1].y);
-      ctx.lineTo(game.trail[i].x, game.trail[i].y);
-      ctx.stroke();
+      g.strokeStyle = `rgba(255,255,255,${a * 0.35})`;
+      g.lineWidth = PHYS.ballRadius * 1.4 * a;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(game.trail[i - 1].x, game.trail[i - 1].y);
+      g.lineTo(game.trail[i].x, game.trail[i].y);
+      g.stroke();
     }
+    g.lineCap = "butt";
   }
-
-  if (game.state !== "won") drawBallAt(ctx, ball.x, ball.y, ball.z, ball.scale);
 
   // "Your turn" ring when the ball is ready
   if (game.state === "play" && isResting() && !game.aiming) {
     const k = (game.time * 1.2) % 1;
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y, PHYS.ballRadius + 4 + k * 16, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    g.beginPath();
+    g.arc(ball.x, ball.y, PHYS.ballRadius + 4 + k * 16, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`;
+    g.lineWidth = 2;
+    g.stroke();
   }
 
-  if (game.aiming) drawAim();
+  if (game.aiming) drawAim(g);
 
   // Particles
   for (const p of game.particles) {
-    ctx.globalAlpha = Math.min(1, p.life / (p.max * 0.5));
-    ctx.fillStyle = p.color;
+    g.globalAlpha = Math.min(1, p.life / (p.max * 0.5));
+    g.fillStyle = p.color;
     if (p.shape === "rect") {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-      ctx.restore();
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.rot);
+      g.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      g.restore();
     } else if (p.shape === "leaf") {
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, p.size, p.size * 0.5, p.rot, 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.ellipse(p.x, p.y, p.size, p.size * 0.5, p.rot, 0, Math.PI * 2);
+      g.fill();
     } else {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      g.fill();
     }
   }
-  ctx.globalAlpha = 1;
+  g.globalAlpha = 1;
 
   // Floating text
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "900 24px 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "900 24px 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif";
   for (const t of game.texts) {
-    ctx.globalAlpha = Math.min(1, t.life / 20);
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(0,0,0,0.6)";
-    ctx.strokeText(t.text, t.x, t.y);
-    ctx.fillStyle = t.color;
-    ctx.fillText(t.text, t.x, t.y);
+    g.globalAlpha = Math.min(1, t.life / 20);
+    g.lineWidth = 5;
+    g.strokeStyle = "rgba(0,0,0,0.6)";
+    g.strokeText(t.text, t.x, t.y);
+    g.fillStyle = t.color;
+    g.fillText(t.text, t.x, t.y);
   }
-  ctx.globalAlpha = 1;
-  ctx.restore();
+  g.globalAlpha = 1;
 }
 
-function drawAim() {
+function drawAim(ctx) {
   const shot = getShot();
   if (!shot || shot.pull < 8) return;
   const { dx, dy, pull, ratio, chip } = shot;
@@ -1150,10 +1563,26 @@ function drawAim() {
 // ================================================================
 let lastTime = performance.now();
 let acc = 0;
+
+// If frames get slow (below ~48 per second), render the lighting at a lower resolution
+let slowFrames = 0, countedFrames = 0, prevFrame = 0;
+function watchSpeed(now) {
+  if (!lit || !prevFrame) { prevFrame = now; return; }
+  const ms = now - prevFrame;
+  prevFrame = now;
+  if (ms > 250) return; // tab was hidden
+  countedFrames++;
+  if (ms > 21) slowFrames++;
+  if (countedFrames >= 120) {
+    if (slowFrames > 60 && quality > 0.5) quality -= 0.25;
+    slowFrames = countedFrames = 0;
+  }
+}
 function loop(now) {
   acc += Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
   if (currentScreen === "level" && game.level) {
+    watchSpeed(now);
     while (acc >= 1 / 60) {
       update();
       acc -= 1 / 60;
@@ -1175,6 +1604,10 @@ Promise.all([
 ])
   .then(() => {
     makeCleanBackground();
+    if (lit) {
+      makeHeightTiles();
+      makeBorderHeight();
+    }
     paintDecorations();
     const btn = $("playBtn");
     btn.disabled = false;

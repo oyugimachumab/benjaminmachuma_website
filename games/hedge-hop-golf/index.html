@@ -5,39 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hedge Hop Golf · Benjamin Machuma</title>
   <meta name="description" content="Hedge Hop Golf: a free mini golf game with five courses. Chip over hedges, dodge moving bushes and grab every coin. Plays in your browser.">
+  <link rel="canonical" href="https://benjaminmachuma.com/games/hedge-hop-golf/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Benjamin Machuma">
+  <meta property="og:title" content="Hedge Hop Golf">
+  <meta property="og:description" content="A free mini golf game with five courses. Chip over hedges, dodge moving bushes and grab every coin.">
+  <meta property="og:url" content="https://benjaminmachuma.com/games/hedge-hop-golf/">
+  <meta property="og:image" content="https://benjaminmachuma.com/games/hedge-hop-golf/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hedge Hop Golf title beside a mini golf course with hedges, a pond and a red flag">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hedge Hop Golf">
+  <meta name="twitter:description" content="A free mini golf game with five courses. Chip over hedges, dodge moving bushes and grab every coin.">
+  <meta name="twitter:image" content="https://benjaminmachuma.com/games/hedge-hop-golf/share.jpg">
+  <meta name="twitter:image:alt" content="Hedge Hop Golf title beside a mini golf course with hedges, a pond and a red flag">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<main>
 
   <!-- ===== 1. Intro page ===== -->
   <section id="intro" class="screen active">
-    <div class="backdrop"></div>
+    <div class="backdrop" aria-hidden="true"></div>
     <a class="site-link" id="siteLink" href="/#projects" hidden>&larr; Back to projects</a>
-    <div class="deco" data-sprite="bush:0" style="width:150px;height:150px;left:4%;top:8%"></div>
-    <div class="deco" data-sprite="stump:1" style="width:120px;height:120px;right:6%;top:12%;animation-delay:-1.5s"></div>
-    <div class="deco" data-sprite="stump:0" style="width:110px;height:110px;left:8%;bottom:12%;animation-delay:-3s"></div>
-    <div class="deco" data-sprite="bush:2" style="width:170px;height:170px;right:4%;bottom:8%;animation-delay:-2s"></div>
+    <div class="deco" aria-hidden="true" data-sprite="bush:0" style="width:150px;height:150px;left:4%;top:8%"></div>
+    <div class="deco" aria-hidden="true" data-sprite="stump:1" style="width:120px;height:120px;right:6%;top:12%;animation-delay:-1.5s"></div>
+    <div class="deco" aria-hidden="true" data-sprite="stump:0" style="width:110px;height:110px;left:8%;bottom:12%;animation-delay:-3s"></div>
+    <div class="deco" aria-hidden="true" data-sprite="bush:2" style="width:170px;height:170px;right:4%;bottom:8%;animation-delay:-2s"></div>
 
-    <div class="ball-hop"></div>
-    <h1 class="title" id="introTitle">HEDGE HOP<br>GOLF</h1>
+    <div class="ball-hop" aria-hidden="true"></div>
+    <h1 class="title" id="introTitle" aria-label="Hedge Hop Golf">HEDGE HOP<br>GOLF</h1>
     <p class="tagline">Five leafy mini golf courses. Chip over hedges, dodge moving bushes, skip the ponds and grab every coin.</p>
     <button class="btn green" id="playBtn" disabled>Loading…</button>
-    <div class="controls-hint">Drag back anywhere on the course and let go to shoot · Pull into the orange zone to chip the ball into the air</div>
+    <div class="controls-hint">Drag back anywhere on the course and let go to shoot · Pull into the orange zone to chip the ball into the air<br>Keyboard: arrow keys aim and set power, Space shoots</div>
   </section>
 
   <!-- ===== 2. Menu page (level select) ===== -->
   <section id="menu" class="screen">
-    <div class="backdrop"></div>
+    <div class="backdrop" aria-hidden="true"></div>
     <div class="menu-top">
-      <button class="icon-btn" id="menuBack" title="Back to intro">⟵</button>
+      <button class="icon-btn" id="menuBack" title="Back to intro" aria-label="Back to intro">⟵</button>
       <h2>Choose a Course</h2>
       <div class="menu-actions">
         <div class="star-total" id="starTotal">★ 0/15</div>
-        <button class="icon-btn sound-toggle" title="Sound on/off">🔊</button>
+        <button class="icon-btn sound-toggle" title="Sound on/off" aria-label="Sound" aria-pressed="true">🔊</button>
       </div>
     </div>
-    <div class="level-grid" id="levelGrid"></div>
+    <div class="level-grid" id="levelGrid" role="group" aria-label="Courses"></div>
     <div class="champion" id="champion" hidden>🏆 You finished every course!</div>
     <div class="menu-foot">
       Earn up to 3 stars per course: finish it, make par or better, and collect every coin.<br><br>
@@ -47,9 +63,9 @@
 
   <!-- ===== 3. Level page (playing a course) ===== -->
   <section id="level" class="screen">
-    <div class="backdrop"></div>
+    <div class="backdrop" aria-hidden="true"></div>
     <div class="hud">
-      <button class="icon-btn" id="hudMenu" title="Menu (Esc)">☰</button>
+      <button class="icon-btn" id="hudMenu" title="Menu (Esc)" aria-label="Menu" aria-keyshortcuts="Escape">☰</button>
       <div class="info">
         <div class="lvl-name" id="hudName">Level 1</div>
         <div class="stats">
@@ -58,13 +74,15 @@
           <span>🪙 <b id="hudCoins">0/0</b></span>
         </div>
       </div>
-      <button class="icon-btn" id="hudRestart" title="Restart (R)">↻</button>
-      <button class="icon-btn sound-toggle" title="Sound on/off">🔊</button>
+      <button class="icon-btn" id="hudRestart" title="Restart (R)" aria-label="Restart" aria-keyshortcuts="R">↻</button>
+      <button class="icon-btn sound-toggle" title="Sound on/off" aria-label="Sound" aria-pressed="true">🔊</button>
     </div>
     <div class="canvas-wrap">
-      <canvas id="game" width="800" height="800"></canvas>
-      <div class="toast" id="toast"><div class="t1" id="toastTitle"></div><div class="t2" id="toastText"></div></div>
-      <div class="modal" id="winModal">
+      <canvas id="game" width="800" height="800" tabindex="0" role="application" aria-roledescription="golf course" aria-label="Golf course" aria-describedby="keyHelp"></canvas>
+      <p class="sr-only" id="keyHelp">Left and right arrows aim, up and down arrows set the power, hold Shift for small steps. Space shoots. R restarts, Escape opens the menu.</p>
+      <p class="sr-only" id="announce" aria-live="polite"></p>
+      <div class="toast" id="toast" role="status"><div class="t1" id="toastTitle"></div><div class="t2" id="toastText"></div></div>
+      <div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle" aria-describedby="winSub">
         <div class="panel">
           <h3 id="winTitle">Birdie!</h3>
           <div class="sub" id="winSub">3 strokes · Par 3</div>
@@ -83,7 +101,10 @@
     </div>
   </section>
 
+</main>
+
   <script src="levels.js"></script>
+  <script src="fx.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
